@@ -1,8 +1,15 @@
 # LOTM-Tree
 
-[Download the standalone page](https://github.com/LoganHyslop/LOTM-Tree/raw/refs/heads/main/index.html) and open it in a browser. The source code contains spoilers.
+[Open the live tree](https://loganhyslop.github.io/LOTM-Tree/) or [download the standalone page](https://github.com/LoganHyslop/LOTM-Tree/raw/refs/heads/main/index.html) and open it in a browser. The source code contains spoilers.
 
-Type the last chapter you finished, then press Enter or the arrow beside the field. The slider only displays progress. Use the arrows beside **Pathways** to browse all 22 branches. Each revealed name links to its supporting chapter. Opening the page again resets it to chapter 1.
+Type the last chapter you finished, then press Enter or the arrow beside the field. The slider only displays progress. Opening the page again resets it to chapter 1.
+
+All 22 pathways grow from Sequence 9 near the trunk to Sequence 0 at the tips. Tap an orb or choose a pathway from the menu to jump to reading size. The number in each orb is its sequence. Select a revealed name to open the supporting chapter.
+
+- Drag or scroll to move. Shift-scroll moves sideways.
+- Pinch, use + and −, or hold Ctrl or Command while scrolling to zoom.
+- Select **Fit tree** to see the full canopy again.
+- With the tree focused, use the arrow keys to pan, + and − to zoom, or Home to reset.
 
 ## Coverage
 
@@ -14,4 +21,4 @@ A reveal chapter is a reading cutoff. It can come later than the first mention o
 
 The `pathways` array in index.html contains one row per branch, ordered from Sequence 9 to 0. Each entry is `[chapter, name]` or `[]` for an unresolved slot. To suggest a correction, include the chapter number and sequence rank.
 
-Run `node test.mjs` to check the renderer against the table across all chapter cutoffs using a simulated DOM. The tests also cover navigation, rewinding, source links and invalid input. They do not verify the interpretation of the novel or browser layout.
+Run `node test.mjs` to check the renderer against the table across all chapter cutoffs using a simulated DOM. The tests also cover navigation, rewinding, source links, invalid input, label spacing, scrolling, pinch zoom and fitting the tree at several viewport sizes. They do not verify the interpretation of the novel or browser layout.

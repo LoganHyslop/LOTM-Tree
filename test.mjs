@@ -1,68 +1,94 @@
-// Run with node test.mjs. Emulate the small DOM surface used by the renderer.
+// Run with node test.mjs. Exercise the standalone page against a small DOM stub.
+import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import assert from 'node:assert/strict';
 
-const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-class Element {
-  children = [];
-  style = {setProperty() {}};
-  clientWidth = 1156;
-  append(...nodes) {this.children.push(...nodes)}
-  replaceChildren(...nodes) {this.children = nodes}
-  setAttribute(key,val) {this[key]=val}
-  getContext() {return {scale(){},fillRect(){}}}
-  blur() {}
-  focus() {}
-}
-const nodes = {};
-const select = key => nodes[key] ??= new Element();
-const document = {querySelector:select,createElement:()=>new Element()};
-const data = runInNewContext(scripts.join('\n')+'\npathways', {document, window:{},innerWidth:1280});
-assert.equal(data.length,22);
-for (const row of data) {
-  assert.equal(row.length,10);
-  for(const [at,name] of row) {
-    if(at === undefined) continue;
-    assert(Number.isInteger(at) && at>=1 && at<=1435 && name);
-  }
-}
-const tree = select('#tree');
-function apply(value) {
-  select('#chapter').value = String(value);
-  select('form').onsubmit({preventDefault(){}});
-}
-function check(chapter) {
-  apply(chapter);
-  while(!select('#prev').disabled) select('#prev').onclick();
-  const seen = new Set();
-  for (;;) {
-    const start = parseInt(select('#range').textContent)-1;
-    tree.children.slice(1).forEach((branch,i) => {
-      seen.add(start+i);
-      assert.equal(branch.children.length,11);
-      branch.children.slice(1).forEach((node,j) => {
-        const [at,name] = data[start+i][j];
-        assert.equal(node.textContent,at<=chapter ? name : '???');
-        if(!(at<=chapter)) assert.equal(node.children.length,0);
-        assert.equal(node.href,at<=chapter ? "https://beyonder.pages.dev/read/lotm/webnovel/"+at+"/" : undefined);
-      });
+const page=readFileSync(new URL('index.html',import.meta.url),'utf8');
+const code=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+const elements={};
+const $=key=>elements[key]??={
+  value:'',style:{},clientWidth:1350,clientHeight:720,
+  classList:{toggle(){}},focus(){},blur(){},
+  setAttribute(k,v){this[k]=v}, addEventListener(k,f){this['on'+k]=f},
+  getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight}}
+};
+let draw,resize;
+const {pathways,positions,lines}=runInNewContext(code+';({pathways,positions,lines})',{
+  document:{querySelector:$},
+  requestAnimationFrame(fn){draw=fn;return 1},
+  ResizeObserver:class {constructor(fn){resize=fn}observe(){}}
+});
+const map=$('#map');
+const view=()=>{draw();return map.viewBox.split(' ').map(Number)};
+const apply=n=>{$('#chapter').value=String(n);$('form').onsubmit({preventDefault(){}})};
+const flat=pathways.flat();
+assert.equal(pathways.length,22);
+assert.equal(flat.length,220);
+assert.equal(flat.filter(([at])=>at).length,209);
+const rects=[];
+positions.forEach((branch,i)=>{
+  assert.equal(branch.length,10);
+  branch.forEach(([x,y],j)=>{
+    const r=j===0||j===9?40:32;
+    const [at,name]=pathways[i][j];
+    if(at){
+      assert(Number.isInteger(at)&&at>=1&&at<=1435&&name);
+      assert(lines(name).every(part=>part.length<=15));
+    }
+    rects.push([x,y,r,r],[x,y+r+37,82,33]);
+  });
+});
+rects.forEach(([x,y,w,h],k)=>{
+  assert(x>=w && x+w<=6100 && y>=h && y+h<=3360);
+  for(const [u,v,a,b] of rects.slice(0,k))
+    assert(Math.abs(x-u)>=w+a || Math.abs(y-v)>=h+b,'Overlapping labels or orbs');
+});
+for(let n=1;n<=1435;n++) {
+  apply(n);
+  const known=flat.filter(([at])=>at<=n);
+  assert.equal($('output').textContent,known.length+' / 220 known');
+  if(n===1||known.some(([at])=>at===n)){
+    const labels=$('#nodes').innerHTML.split('<g class="node"').slice(1);
+    assert.equal(labels.length,220);
+    labels.forEach((html,i)=>{
+      const [at,name]=flat[i];
+      if(at<=n){
+        assert(html.includes(', '+name+', chapter '+at));
+        assert(html.includes('href="https://beyonder.pages.dev/read/lotm/webnovel/'+at+'/"'));
+      }else{
+        assert(html.includes('???')&&!html.includes('href='));
+      }
     });
-    if(select('#next').disabled) break;
-    select('#next').onclick();
   }
-  assert.equal(seen.size,22);
 }
-for(const width of [1156,800,640,390,292]) {
-  tree.clientWidth=width;
-  for(const chapter of [1,5,6,1435,28,1]) check(chapter);
+apply(1);
+assert(!$('#nodes').innerHTML.includes('Spectator'));
+for(const n of ['','-1',0,'1.5','3e2',1436]) {
+  apply(n);
+  assert($('#error').textContent);
+  assert.equal($('#current').textContent,'Ch. 1');
 }
-for(let c=1;c<=1435;c++) check(c);
-for(const bad of ['','0','-2','10.5',1436,'3e2','abc']) {
-  apply(bad);
-  assert(select('#error').textContent);
-  assert.equal(select('#current').textContent,'Ch. 1435');
+assert(!page.includes('type="range"'));
+for(const [width,height] of [[390,620],[320,435],[844,270],[1440,800]]) {
+  map.clientWidth=width;map.clientHeight=height;resize();
+  const initial=view();
+  assert(initial[2]>=6099.99 && initial[3]>=3359.99);
+  $('#plus').onclick();
+  assert(view()[2]<initial[2]);
+  for(let i=0;i<22;i++) {
+    $('#branch').value=String(i);$('#branch').onchange();
+    const [x,y,w,h]=view(), [u,v]=positions[i][0];
+    assert(u-82>=x && u+82<=x+w && v-40>=y && v+110<=y+h);
+  }
+  const before=view();
+  map.onwheel({preventDefault(){},deltaY:50,deltaX:0});
+  assert(view()[1]>before[1]);
+  const touch=(pointerId,clientX)=>({pointerId,clientX,clientY:100,button:0,target:{setPointerCapture(){}}});
+  map.onpointerdown(touch(1,100));map.onpointerdown(touch(2,200));
+  map.onpointermove(touch(2,250));
+  assert(view()[2]<before[2]);
+  map.onpointerup(touch(1,100));map.onpointerup(touch(2,250));
+  $('#fit').onclick();
+  assert.deepEqual(view(),initial);
 }
-assert(!html.includes('type="range"'));
-console.log('Passed all chapters, pathway pages, rewinds and invalid inputs.');
+console.log('Passed 1,435 chapter cutoffs, 220 node bounds, navigation, scroll, pinch and fit.');
