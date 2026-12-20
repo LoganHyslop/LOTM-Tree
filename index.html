@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pathway Tree · Lord of the Mysteries</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e4bf83;--line:#4c4150;--muted:#afa9bd}
+body{margin:0;background:radial-gradient(ellipse at 50% -12%,#352346 0,transparent 55%),#0e0e19;color:#f5eddc;font:16px Georgia,serif;min-height:100vh}
+canvas{position:absolute;inset:0;width:100%;height:370px;pointer-events:none;z-index:-1}
+main{max-width:1220px;padding:24px 32px;margin:auto}
+header{text-align:center}
+svg{stroke:currentColor;fill:none;vertical-align:middle;color:var(--gold)}
+.eyebrow,label,h2,button,small,footer,output,#error{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.eyebrow{color:var(--gold);letter-spacing:4px;margin-top:10px}
+h1{font-size:clamp(35px,5vw,58px);font-weight:400;letter-spacing:-1px;margin:4px 0 22px}
+form,nav,.entry,.progress{display:flex;align-items:center}
+form{border:1px solid #665065;background:linear-gradient(110deg,#241e32,#181826);border-radius:12px;padding:20px 26px;gap:30px;box-shadow:0 10px 28px #08071450}
+.entry{gap:12px;color:var(--gold)}
+input{background:#100e1b;border:1px solid #ac895e;border-radius:6px;color:#ffe2ab;font:22px Georgia;text-align:center;width:88px;padding:8px}
+button{cursor:pointer;color:var(--gold);background:#221e2e;border:1px solid #554859;border-radius:6px;height:40px;width:40px;font-size:20px;letter-spacing:0}
+button:hover:enabled{background:#393044;border-color:var(--gold)}
+:focus-visible{outline:2px solid #ffe6b6;outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+.entry button{background:#e3bf85;color:#22192d;border:0}
+.entry button:hover:enabled{background:#ffe0aa;color:#22192d}
+.progress{gap:16px;flex:1;color:var(--muted);font:13px system-ui;user-select:none}
+.track{height:5px;background:#484055;border-radius:6px;flex:1;pointer-events:none}
+#fill{position:relative;background:var(--gold);height:100%;border-radius:5px}
+#fill:after{content:"";position:absolute;right:-8px;top:-6px;width:11px;height:11px;background:#ffe1a1;border:3px solid #312637;box-shadow:0 0 0 1px #d4ad73,0 0 13px #efbf7688;border-radius:50%}
+output{color:var(--muted);letter-spacing:1px}
+b{color:var(--gold);font:22px Georgia;margin-right:5px}
+#error{color:#ffbaa8;letter-spacing:0;text-transform:none}
+nav{margin:30px 0 14px;gap:9px}
+h2{margin:0 auto 0 0;color:#ddd5e7;font-size:12px}
+#range{color:var(--muted);margin-right:8px;letter-spacing:1px}
+#tree{display:grid;grid-template-columns:42px repeat(var(--n),minmax(0,1fr));gap:12px;position:relative}
+section,.scale{display:grid;grid-template-rows:44px repeat(10,58px);gap:14px;position:relative}
+section:before{content:"";position:absolute;top:22px;bottom:25px;left:50%;width:1px;background:#635268;z-index:-1}
+h3,.scale div,.node{display:flex;align-items:center;justify-content:center;text-align:center}
+h3{margin:0;color:var(--gold);font-weight:400;letter-spacing:2px;font-size:15px;gap:10px;background:#1e1a2b;border:1px solid #59455a;border-radius:8px 8px 2px 2px}
+h3:before,h3:after{content:"✧";font-size:12px}
+.scale{color:#ada5bf}
+.scale small{align-self:center;font-size:10px;letter-spacing:1px}
+.node{background:#171625;border:1px solid #322e40;border-radius:6px;color:#a29ab6;letter-spacing:4px;padding:3px 5px;flex-direction:column}
+.known:hover{border-color:#ffe3ae;background:#432f40}
+.known{text-decoration:none;letter-spacing:0;color:#ffe6b5;background:linear-gradient(115deg,#382939,#292337);border-color:#98734f;line-height:1.05;overflow-wrap:anywhere}
+.node small{color:#c1ad9b;font-size:10px;letter-spacing:1px;margin-top:4px}
+footer{text-align:center;color:var(--muted);margin:34px 0 14px;letter-spacing:1px;font-weight:400}
+a{color:var(--gold)}
+@media(max-width:800px){
+main{padding:18px 14px}form{flex-wrap:wrap;gap:16px;padding:14px}.entry{gap:8px}.progress{order:3;flex-basis:100%}output{margin-left:auto;font-size:9px}b{font-size:18px}#tree{gap:7px;grid-template-columns:28px repeat(var(--n),minmax(0,1fr))}.node{font-size:14px}section,.scale{gap:10px;grid-template-rows:40px repeat(10,64px)}.eyebrow{font-size:9px;letter-spacing:3px}nav{margin-top:22px}input{width:70px;font-size:18px}#range{font-size:10px;margin:0}h2{letter-spacing:1px}}
+@media(max-width:410px){output{max-width:75px;text-align:center}b{display:block;margin:0}label{letter-spacing:1px;font-size:10px}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+<header>
+<svg width="240" height="60" viewBox="0 0 240 60" aria-hidden="true">
+<path d="M0 32H86M154 32H240M65 32l6-4 6 4-6 4zM175 32l-6-4-6 4 6 4z"/>
+<circle cx="120" cy="32" r="25" stroke-dasharray="1 3"/>
+<path d="M120 1l2 12 6 2-6 2-2 6-2-6-6-2 6-2zM100 32q20-19 40 0-20 19-40 0ZM111 43Q120 54 129 43Q120 60 111 43Z" fill="#e4bf83" fill-rule="evenodd"/>
+<circle cx="120" cy="32" r="7" fill="#22172e"/><circle cx="120" cy="32" r="2" fill="#e4bf83"/>
+</svg>
+<div class="eyebrow">Lord of the Mysteries</div>
+<h1>Pathway Tree</h1>
+</header>
+<form>
+<div class="entry"><label for="chapter">Chapter</label><input id="chapter" enterkeyhint="go" inputmode="numeric" autocomplete="off" value="1" aria-describedby="error"><button aria-label="Apply chapter" title="Apply chapter">→</button></div>
+<div class="progress" aria-hidden="true"><span id="current">Ch. 1</span><div class="track"><div id="fill"></div></div>1435</div>
+<output></output>
+</form>
+<div id="error" role="alert"></div>
+<nav aria-label="Browse pathways"><h2>Pathways</h2><small id="range" aria-live="polite"></small><button id="prev" aria-label="Previous pathways">‹</button><button id="next" aria-label="Next pathways">›</button></nav>
+<div id="tree"></div>
+<footer>Chapter source · <a href="https://beyonder.pages.dev/book/" target="_blank" rel="noopener">Beyonder</a> · Webnovel edition</footer>
+</main>
+<script>
+// Spoilers. Each row runs from Sequence 9 to 0. Empty slots stay concealed.
+const pathways = [
+  [[6,"Spectator"],[60,"Telepathist"],[60,"Psychiatrist"],[633,"Hypnotist"],[970,"Dreamwalker"],[677,"Manipulator"],[1053,"Dreamweaver"],[485,"Discerner"],[485,"Author"],[485,"Visionary"]],
+  [[6,"Sailor"],[65,"Folk of Rage"],[36,"Seafarer"],[145,"Wind-blessed"],[366,"Ocean Songster"],[245,"Cataclysmic Interrer"],[540,"Sea King"],[815,"Calamity"],[815,"Thunder God"],[813,"Tyrant"]],
+  [[22,"Sleepless"],[21,"Midnight Poet"],[22,"Nightmare"],[750,"Soul Assurer"],[750,"Spirit Warlock"],[210,"Nightwatcher"],[1164,"Horror Bishop"],[992,"Servant of Concealment"],[1347,"Knight of Misfortune"],[1347,"Evernight"]],
+  [[22,"Mystery Pryer"],[81,"Melee Scholar"],[65,"Warlock"],[217,"Scrolls Professor"],[565,"Constellations Master"],[462,"Mysticologist"],[1011,"Clairvoyant"],[1093,"Sage"],[715,"Knowledge Emperor"],[1347,"Hermit"]],
+  [[28,"Seer"],[75,"Clown"],[251,"Magician"],[251,"Faceless"],[251,"Marionettist"],[675,"Bizarro Sorcerer"],[839,"Scholar of Yore"],[237,"Miracle Invoker"],[713,"Attendant of Mysteries"],[842,"The Fool"]],
+  [[28,"Corpse Collector"],[65,"Gravedigger"],[28,"Spirit Medium"],[918,"Spirit Guide"],[96,"Gatekeeper"],[916,"Undying"],[900,"Ferryman"],[920,"Death Consul"],[1347,"Pale Emperor"],[1347,"Death"]],
+  [[59,"Savant"],[65,"Archaeologist"],[65,"Appraiser"],[217,"Artisan"],[217,"Astronomer"],[462,"Alchemist"],[1261,"Demon of Arcana"],[1261,"Master"],[1261,"Light of Darkness"],[1261,"Paragon"]],
+  [[66,"Assassin"],[64,"Instigator"],[66,"Witch"],[200,"Pleasure"],[575,"Affliction"],[478,"Despair"],[1043,"Unaging"],[],[1347,"Apocalypse"],[1347,"Demoness"]],
+  [[65,"Marauder"],[65,"Swindler"],[697,"Cryptologist"],[697,"Prometheus"],[697,"Dream Stealer"],[633,"Parasite"],[1162,"Mentor of Deceit"],[1005,"Trojan Horse of Destiny"],[1065,"Worm of Time"],[1152,"Error"]],
+  [[65,"Apprentice"],[65,"Trickmaster"],[336,"Astrologer"],[646,"Scribe"],[1076,"Traveler"],[688,"Secrets Sorcerer"],[1076,"Wanderer"],[1076,"Planeswalker"],[1076,"Key of Stars"],[1345,"Door"]],
+  [[68,"Monster"],[910,"Robot"],[237,"Lucky"],[910,"Calamity Priest"],[237,"Winner"],[],[],[237,"Soothsayer"],[237,"Snake of Mercury"],[609,"Wheel of Fortune"]],
+  [[105,"Secrets Suppliant"],[105,"Listener"],[138,"Shadow Ascetic"],[138,"Rose Bishop"],[138,"Shepherd"],[1034,"Black Knight"],[1034,"Trinity Templar"],[],[1345,"Dark Angel"],[1155,"The Hanged Man"]],
+  [[114,"Arbiter"],[131,"Sheriff"],[200,"Interrogator"],[674,"Judge"],[1037,"Disciplinary Paladin"],[1278,"Imperative Mage"],[1146,"Chaos Hunter"],[1110,"Balancer"],[1110,"Hand of Order"],[1288,"Justiciar"]],
+  [[131,"Apothecary"],[304,"Beast Tamer"],[594,"Vampire"],[592,"Potions Professor"],[595,"Scarlet Scholar"],[595,"Shaman King"],[1234,"Summoning Master"],[1321,"Life-Giver"],[1271,"Beauty Goddess"],[1347,"Moon"]],
+  [[138,"Warrior"],[138,"Pugilist"],[138,"Weapons Master"],[138,"Dawn Paladin"],[138,"Guardian"],[138,"Demon Hunter"],[900,"Silver Knight"],[],[1347,"Hand of God"],[1347,"Twilight Giant"]],
+  [[140,"Bard"],[140,"Light Suppliant"],[140,"Solar High Priest"],[680,"Notary"],[191,"Priest of Light"],[140,"Unshadowed"],[1034,"Justice Mentor"],[],[1345,"White Angel"],[265,"Sun"]],
+  [[200,"Hunter"],[200,"Provoker"],[200,"Pyromaniac"],[242,"Conspirer"],[653,"Reaper"],[775,"Iron-blooded Knight"],[949,"War Bishop"],[949,"Weather Warlock"],[949,"Conqueror"],[456,"Red Priest"]],
+  [[200,"Criminal"],[258,"Unwinged Angel"],[258,"Serial Killer"],[292,"Devil"],[414,"Desire Apostle"],[674,"Demon"],[],[],[1347,"Filthy Monarch"],[1347,"Abyss"]],
+  [[200,"Prisoner"],[331,"Lunatic"],[331,"Werewolf"],[331,"Zombie"],[331,"Wraith"],[456,"Puppet"],[1042,"Disciple of Silence"],[1042,"Ancient Bane"],[1042,"Abomination"],[1347,"Chained"]],
+  [[200,"Lawyer"],[240,"Barbarian"],[323,"Briber"],[249,"Baron of Corruption"],[323,"Mentor of Disorder"],[323,"Earl of The Fallen"],[323,"Frenzied Mage"],[323,"Duke of Entropy"],[323,"Prince of Abolition"],[323,"Black Emperor"]],
+  [[240,"Planter"],[707,"Doctor"],[707,"Harvest Priest"],[707,"Biologist"],[815,"Druid"],[1089,"Classical Metallurgist"],[1321,"Pallbearer"],[1271,"Desolate Matriarch"],[1321,"Naturewalker"],[1303,"Mother"]],
+  [[291,"Reader"],[],[415,"Detective"],[418,"Polymath"],[696,"Mysticism Magister"],[245,"Prophet"],[],[],[1345,"Omniscient Eye"],[1345,"White Tower"]]
+];
+</script>
+<script>
+const $ = selector => document.querySelector(selector);
+const input = $('#chapter');
+let chapter = 1, start = 0;
+
+function element(tag, label, className) {
+  const el = document.createElement(tag);
+  el.textContent = label;
+  if (className) el.className = className;
+  return el;
+}
+
+function roman(n) {
+  return ['','X','XX'][Math.floor(n / 10)] +
+    ['','I','II','III','IV','V','VI','VII','VIII','IX'][n % 10];
+}
+
+function visibleCount() {
+  return Math.max(2, Math.min(6, Math.floor(($('#tree').clientWidth - 36) / 183)));
+}
+
+function render() {
+  const tree = $('#tree');
+  const count = visibleCount();
+  start = Math.max(0, Math.min(start, pathways.length - count));
+  $('#prev').disabled = start === 0;
+  $('#next').disabled = start + count === pathways.length;
+  $('#range').textContent = (start+1)+'–'+(start+count)+' of '+pathways.length;
+  $('#current').textContent = 'Ch. '+chapter;
+  $('#fill').style.width = (chapter - 1) / 1434 * 100 + '%';
+  const total = pathways.flat().filter(([at]) => at <= chapter).length;
+  $('output').replaceChildren(element('b', total + ' / 220'), ' known');
+  $('output').setAttribute('aria-label', 'Chapter '+chapter+', '+total+' known sequences');
+  tree.style.setProperty('--n', count);
+  const scale = element('div', '', 'scale');
+  scale.append(element('small','Seq.'));
+  for (let n=9; n>=0; n--) scale.append(element('div', n));
+  tree.replaceChildren(scale);
+  pathways.slice(start,start+count).forEach((path,i) => {
+    const branch = element('section','');
+    branch.append(element('h3',roman(start+i+1)));
+    path.forEach(([at,name],j) => {
+      const known = chapter >= at;
+      const node = element(known ? 'a' : 'div', known ? name : '???', known ? 'node known' : 'node');
+      if (known) {
+        node.href = 'https://beyonder.pages.dev/read/lotm/webnovel/'+at+'/';
+        node.target = '_blank';
+        node.rel = 'noopener noreferrer';
+        node.append(element('small', 'Ch. '+at+' ↗'));
+      }
+      node.setAttribute('aria-label','Sequence '+(9-j)+', '+(known ? name+', chapter '+at : 'unknown'));
+      branch.append(node);
+    });
+    tree.append(branch);
+  });
+}
+
+$('form').onsubmit = event => {
+  event.preventDefault();
+  const value = input.value.trim();
+  if (!/^\d+$/.test(value) || +value < 1 || +value > 1435) {
+    $('#error').textContent = 'Enter a whole chapter number from 1 to 1435. Still showing chapter '+chapter+'.';
+    input.focus();
+    return;
+  }
+  chapter = Number(value);
+  input.value = chapter;
+  $('#error').textContent = '';
+  render();
+  input.blur();
+};
+input.onfocus = () => input.select();
+$('#prev').onclick = () => { start = Math.floor((start-1) / visibleCount()) * visibleCount(); render(); };
+$('#next').onclick = () => { start += visibleCount(); render(); };
+
+function drawSky() {
+  const canvas = $('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = innerWidth * 2;
+  canvas.height = 740;
+  ctx.scale(2,2);
+  let seed = 791;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for(let i=0; i<innerWidth/3; i++) {
+    const x = rand()*innerWidth, y = rand()*370;
+    ctx.globalAlpha = (1-y/370)*rand()*.85;
+    ctx.fillStyle = '#ffe2ad';
+    ctx.fillRect(x,y,1.5,1.5);
+    if (i%12===0) {
+      ctx.fillRect(x-3,y+.25,7,1);
+      ctx.fillRect(x+.25,y-5,1,11);
+    }
+  }
+}
+window.onresize = () => { drawSky(); render(); };
+drawSky();
+render();
+</script>
+</body>
+</html>
