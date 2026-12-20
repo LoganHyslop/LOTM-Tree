@@ -8,7 +8,7 @@ const code=page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const elements={};
 const $=key=>elements[key]??={
   value:'',style:{},clientWidth:1350,clientHeight:720,
-  classList:{toggle(){}},focus(){},blur(){},
+  classList:{toggle(){}},setPointerCapture(id){this.captured=id},focus(){},blur(){},
   setAttribute(k,v){this[k]=v}, addEventListener(k,f){this['on'+k]=f},
   getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight}}
 };
@@ -25,9 +25,20 @@ const flat=pathways.flat();
 assert.equal(pathways.length,22);
 assert.equal(flat.length,220);
 assert.equal(flat.filter(([at])=>at).length,209);
+const badges=[...$('#crests').innerHTML.matchAll(/id="badge(\d+)".*?base64,([^"]+)/g)];
+assert.equal(badges.length,22);
+assert.equal(new Set(badges.map(m=>m[2])).size,22);
+badges.forEach((m,i)=>{
+  assert.equal(Number(m[1]),i);
+  assert.equal(Buffer.from(m[2],'base64').toString('ascii',8,12),'WEBP');
+});
+let prevented=false;
+map.ontouchmove({cancelable:true,preventDefault(){prevented=true}});
+assert(prevented);
 const rects=[];
 positions.forEach((branch,i)=>{
   assert.equal(branch.length,10);
+  rects.push([branch[0][0],branch[0][1]+217,84,90]);
   branch.forEach(([x,y],j)=>{
     const r=j===0||j===9?40:32;
     const [at,name]=pathways[i][j];
@@ -83,12 +94,30 @@ for(const [width,height] of [[390,620],[320,435],[844,270],[1440,800]]) {
   const before=view();
   map.onwheel({preventDefault(){},deltaY:50,deltaX:0});
   assert(view()[1]>before[1]);
-  const touch=(pointerId,clientX)=>({pointerId,clientX,clientY:100,button:0,target:{setPointerCapture(){}}});
+  const touch=(pointerId,clientX,clientY=100,target=map)=>({pointerId,clientX,clientY,button:0,target:{closest:()=>target}});
+  for(const target of [map,$('mockLink'),$('mockOrb')]){
+    const start=view();
+    map.onpointerdown(touch(1,130,100,target));
+    assert.equal(target.captured,1);
+    map.onpointermove(touch(1,130,103,target));
+    assert.deepEqual(view(),start);
+    map.onpointermove(touch(1,130,136,target));
+    assert(view()[1]<start[1]);
+    map.onpointerup(touch(1,130,136,target));
+    let cancelled=false;
+    map.onclick({detail:1,preventDefault(){cancelled=true}});
+    assert(cancelled);
+  }
   map.onpointerdown(touch(1,100));map.onpointerdown(touch(2,200));
   map.onpointermove(touch(2,250));
   assert(view()[2]<before[2]);
   map.onpointerup(touch(1,100));map.onpointerup(touch(2,250));
+  for(let i=0;i<22;i++){
+    map.onclick({detail:0,target:{closest:()=>({dataset:{i}})}});
+    const [x,y,w,h]=view(), [u,v]=positions[i][0];
+    assert(u-84>=x && u+84<=x+w && v-40>=y && v+305<=y+h);
+  }
   $('#fit').onclick();
   assert.deepEqual(view(),initial);
 }
-console.log('Passed 1,435 chapter cutoffs, 220 node bounds, navigation, scroll, pinch and fit.');
+console.log('Passed 1,435 chapter cutoffs, 220 node bounds, 22 emblems, touch drags, navigation, scroll, pinch and fit.');
