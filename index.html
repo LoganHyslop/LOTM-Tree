@@ -6,77 +6,85 @@
 <title>Pathway Tree · Lord of the Mysteries</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#e4bf83;--line:#4c4150;--muted:#afa9bd}
-body{margin:0;background:radial-gradient(ellipse at 50% -12%,#352346 0,transparent 55%),#0e0e19;color:#f5eddc;font:16px Georgia,serif;min-height:100vh}
-canvas{position:absolute;inset:0;width:100%;height:370px;pointer-events:none;z-index:-1}
-main{max-width:1220px;padding:24px 32px;margin:auto}
-header{text-align:center}
-svg{stroke:currentColor;fill:none;vertical-align:middle;color:var(--gold)}
-.eyebrow,label,h2,button,small,footer,output,#error{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase}
-.eyebrow{color:var(--gold);letter-spacing:4px;margin-top:10px}
-h1{font-size:clamp(35px,5vw,58px);font-weight:400;letter-spacing:-1px;margin:4px 0 22px}
-form,nav,.entry,.progress{display:flex;align-items:center}
-form{border:1px solid #665065;background:linear-gradient(110deg,#241e32,#181826);border-radius:12px;padding:20px 26px;gap:30px;box-shadow:0 10px 28px #08071450}
-.entry{gap:12px;color:var(--gold)}
-input{background:#100e1b;border:1px solid #ac895e;border-radius:6px;color:#ffe2ab;font:22px Georgia;text-align:center;width:88px;padding:8px}
-button{cursor:pointer;color:var(--gold);background:#221e2e;border:1px solid #554859;border-radius:6px;height:40px;width:40px;font-size:20px;letter-spacing:0}
-button:hover:enabled{background:#393044;border-color:var(--gold)}
-:focus-visible{outline:2px solid #ffe6b6;outline-offset:3px}
-button:disabled{opacity:.35;cursor:default}
-.entry button{background:#e3bf85;color:#22192d;border:0}
-.entry button:hover:enabled{background:#ffe0aa;color:#22192d}
-.progress{gap:16px;flex:1;color:var(--muted);font:13px system-ui;user-select:none}
-.track{height:5px;background:#484055;border-radius:6px;flex:1;pointer-events:none}
-#fill{position:relative;background:var(--gold);height:100%;border-radius:5px}
-#fill:after{content:"";position:absolute;right:-8px;top:-6px;width:11px;height:11px;background:#ffe1a1;border:3px solid #312637;box-shadow:0 0 0 1px #d4ad73,0 0 13px #efbf7688;border-radius:50%}
-output{color:var(--muted);letter-spacing:1px}
-b{color:var(--gold);font:22px Georgia;margin-right:5px}
-#error{color:#ffbaa8;letter-spacing:0;text-transform:none}
-nav{margin:30px 0 14px;gap:9px}
-h2{margin:0 auto 0 0;color:#ddd5e7;font-size:12px}
-#range{color:var(--muted);margin-right:8px;letter-spacing:1px}
-#tree{display:grid;grid-template-columns:42px repeat(var(--n),minmax(0,1fr));gap:12px;position:relative}
-section,.scale{display:grid;grid-template-rows:44px repeat(10,58px);gap:14px;position:relative}
-section:before{content:"";position:absolute;top:22px;bottom:25px;left:50%;width:1px;background:#635268;z-index:-1}
-h3,.scale div,.node{display:flex;align-items:center;justify-content:center;text-align:center}
-h3{margin:0;color:var(--gold);font-weight:400;letter-spacing:2px;font-size:15px;gap:10px;background:#1e1a2b;border:1px solid #59455a;border-radius:8px 8px 2px 2px}
-h3:before,h3:after{content:"✧";font-size:12px}
-.scale{color:#ada5bf}
-.scale small{align-self:center;font-size:10px;letter-spacing:1px}
-.node{background:#171625;border:1px solid #322e40;border-radius:6px;color:#a29ab6;letter-spacing:4px;padding:3px 5px;flex-direction:column}
-.known:hover{border-color:#ffe3ae;background:#432f40}
-.known{text-decoration:none;letter-spacing:0;color:#ffe6b5;background:linear-gradient(115deg,#382939,#292337);border-color:#98734f;line-height:1.05;overflow-wrap:anywhere}
-.node small{color:#c1ad9b;font-size:10px;letter-spacing:1px;margin-top:4px}
-footer{text-align:center;color:var(--muted);margin:34px 0 14px;letter-spacing:1px;font-weight:400}
+:root{color-scheme:dark;--gold:#f4d297;--rim:#73532e}
+body{margin:0;background:#0e0b0b;color:#fff1d5;font:16px Georgia,serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,form,footer,.controls,.bar,.title{display:flex;align-items:center}
+header,footer{background:linear-gradient(105deg,#201713,#100e0e);padding:14px 3vw;gap:3vw;border-bottom:1px solid var(--rim)}
+.title{gap:14px;white-space:nowrap}
+h1{font-size:26px;font-weight:400;margin:2px 0 0}
+small,label,output,footer{font:600 11px system-ui;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase}
+small{font-size:9px;letter-spacing:2.3px}
+form{flex:1;gap:10px}
+input,button,select{color:var(--gold);border-radius:6px;border:1px solid var(--rim);background:#17120f;height:40px;padding:0 10px;font:16px system-ui}
+input{width:76px;text-align:center;font-size:19px;color:white}
+button,select{cursor:pointer}
+button{font:22px Georgia;min-width:40px}
+button:hover,select:hover{background:#38281a;border-color:var(--gold)}
+:focus-visible{outline:2px solid #fff0aa;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+form button{background:var(--gold);color:#281b12}
+form button:hover{background:#ffe7b9}
+.bar{flex:1;margin:0 10px;gap:14px;font:13px system-ui;color:#d0c1ab;white-space:nowrap;pointer-events:none;user-select:none}
+.track{flex:1;background:#534331;height:4px;border-radius:5px}
+#fill{height:100%;position:relative;background:var(--gold)}
+#fill:after{content:'';position:absolute;right:-7px;top:-5px;width:10px;height:10px;background:#ffe1a1;border:2px solid #31261c;box-shadow:0 0 0 1px #d4ad73,0 0 13px #efbf7688;border-radius:50%}
+output{letter-spacing:1px;white-space:nowrap}
+#error{color:#ffc09c;text-align:center}
+main{flex:1;position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 66%,#553417,#251911 44%,#100d0c 82%)}
+#map{display:block;width:100%;height:100%;-webkit-touch-callout:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map:active{cursor:grabbing}
+#map:focus-visible{outline-offset:-3px}
+.node{cursor:zoom-in}
+#art{pointer-events:none}
+.node:hover .rim,.node:focus .rim{stroke:#fff;stroke-width:5}
+.node text{pointer-events:none}
+.node a{cursor:pointer}
+.node a:hover rect,.node a:focus rect{stroke:white;stroke-width:2}
+#map:not(.detail) .caption,#map:not(.detail) .rank,.detail .sigil{display:none}
+footer{padding:10px 3vw;border-top:1px solid var(--rim);border-bottom:0;justify-content:space-between;gap:10px;font-weight:400;letter-spacing:.4px;text-transform:none;color:#d7c7ae}
+.controls{gap:6px}
+select{max-width:210px;font-size:14px}
+#zoom{text-align:center;width:55px;font:14px system-ui;color:#f5ddac}
+#fit{font:14px system-ui}
 a{color:var(--gold)}
-@media(max-width:800px){
-main{padding:18px 14px}form{flex-wrap:wrap;gap:16px;padding:14px}.entry{gap:8px}.progress{order:3;flex-basis:100%}output{margin-left:auto;font-size:9px}b{font-size:18px}#tree{gap:7px;grid-template-columns:28px repeat(var(--n),minmax(0,1fr))}.node{font-size:14px}section,.scale{gap:10px;grid-template-rows:40px repeat(10,64px)}.eyebrow{font-size:9px;letter-spacing:3px}nav{margin-top:22px}input{width:70px;font-size:18px}#range{font-size:10px;margin:0}h2{letter-spacing:1px}}
-@media(max-width:410px){output{max-width:75px;text-align:center}b{display:block;margin:0}label{letter-spacing:1px;font-size:10px}}
+@media(max-width:900px){
+header{flex-wrap:wrap;gap:10px;padding:10px 14px}.title{width:100%}.title svg{width:34px;height:34px}h1{font-size:21px}small{font-size:8px}
+form{flex-wrap:wrap;gap:6px}input{width:64px}output{font-size:10px}.bar{margin:0 6px}
+footer{padding:9px 12px;flex-wrap:wrap;gap:6px}footer span{order:3;width:100%;text-align:center}
+}
+@media(max-width:600px){
+.bar{flex-basis:100%;order:4;margin:0;font-size:12px}output{margin-left:auto}select{max-width:calc(100vw - 238px);padding:0 4px;font-size:13px}.controls{gap:4px}#zoom{width:44px;font-size:12px}footer span{font-size:10px;letter-spacing:0}footer>a{display:none}}
+@media(max-height:540px){.title,footer span,footer>a{display:none}header,footer{padding:5px 10px}}
 </style>
 </head>
 <body>
-<canvas aria-hidden="true"></canvas>
-<main>
 <header>
-<svg width="240" height="60" viewBox="0 0 240 60" aria-hidden="true">
-<path d="M0 32H86M154 32H240M65 32l6-4 6 4-6 4zM175 32l-6-4-6 4 6 4z"/>
-<circle cx="120" cy="32" r="25" stroke-dasharray="1 3"/>
-<path d="M120 1l2 12 6 2-6 2-2 6-2-6-6-2 6-2zM100 32q20-19 40 0-20 19-40 0ZM111 43Q120 54 129 43Q120 60 111 43Z" fill="#e4bf83" fill-rule="evenodd"/>
-<circle cx="120" cy="32" r="7" fill="#22172e"/><circle cx="120" cy="32" r="2" fill="#e4bf83"/>
+<div class="title">
+<svg width="50" height="50" viewBox="-25 -25 50 50" fill="none" stroke="#f3ce8d" aria-hidden="true">
+<circle r="21" stroke-dasharray="1 3"/><path d="M0-24L19 0 0 24-19 0Z M-19 0Q0-18 19 0Q0 18-19 0Z M0-14V-7M0 7V14"/><circle r="6"/><circle r="2" fill="#ffdfa8"/>
 </svg>
-<div class="eyebrow">Lord of the Mysteries</div>
-<h1>Pathway Tree</h1>
-</header>
+<div><small>Lord of the Mysteries</small><h1>Pathway Tree</h1></div></div>
 <form>
-<div class="entry"><label for="chapter">Chapter</label><input id="chapter" enterkeyhint="go" inputmode="numeric" autocomplete="off" value="1" aria-describedby="error"><button aria-label="Apply chapter" title="Apply chapter">→</button></div>
-<div class="progress" aria-hidden="true"><span id="current">Ch. 1</span><div class="track"><div id="fill"></div></div>1435</div>
+<label for="chapter">Chapter</label><input id="chapter" inputmode="numeric" enterkeyhint="go" autocomplete="off" value="1" aria-describedby="error">
+<button aria-label="Apply chapter" title="Apply chapter">→</button>
+<div class="bar" aria-hidden="true"><span id="current">Ch. 1</span><div class="track"><div id="fill"></div></div>1435</div>
 <output></output>
 </form>
+</header>
 <div id="error" role="alert"></div>
-<nav aria-label="Browse pathways"><h2>Pathways</h2><small id="range" aria-live="polite"></small><button id="prev" aria-label="Previous pathways">‹</button><button id="next" aria-label="Next pathways">›</button></nav>
-<div id="tree"></div>
-<footer>Chapter source · <a href="https://beyonder.pages.dev/book/" target="_blank" rel="noopener">Beyonder</a> · Webnovel edition</footer>
+<main>
+<svg xmlns="http://www.w3.org/2000/svg" id="map" tabindex="0" aria-label="Pathway tree. Use arrow keys to pan, plus and minus to zoom, and Home to fit.">
+<g id="art" aria-hidden="true"></g><g id="nodes"></g>
+</svg>
 </main>
+<footer>
+<select id="branch" aria-label="Go to pathway"></select>
+<span>Tap an orb to read · Drag or scroll to move · Pinch to zoom</span>
+<div class="controls">
+<button id="minus" aria-label="Zoom out">−</button><div id="zoom"></div><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit tree</button>
+</div>
+<a href="https://beyonder.pages.dev/book/" target="_blank" rel="noopener">Beyonder ↗</a>
+</footer>
 <script>
 // Spoilers. Each row runs from Sequence 9 to 0. Empty slots stay concealed.
 const pathways = [
@@ -103,104 +111,305 @@ const pathways = [
   [[240,"Planter"],[707,"Doctor"],[707,"Harvest Priest"],[707,"Biologist"],[815,"Druid"],[1089,"Classical Metallurgist"],[1321,"Pallbearer"],[1271,"Desolate Matriarch"],[1321,"Naturewalker"],[1303,"Mother"]],
   [[291,"Reader"],[],[415,"Detective"],[418,"Polymath"],[696,"Mysticism Magister"],[245,"Prophet"],[],[],[1345,"Omniscient Eye"],[1345,"White Tower"]]
 ];
-</script>
-<script>
-const $ = selector => document.querySelector(selector);
-const input = $('#chapter');
-let chapter = 1, start = 0;
-
-function element(tag, label, className) {
-  const el = document.createElement(tag);
-  el.textContent = label;
-  if (className) el.className = className;
-  return el;
+const W=6100, H=3360, CX=W/2;
+const colors=['b59af9','60bded','9986df','ee8aba','78d5cd','b3d8ca','f9b866','ed8bb3','8ed495','75c9fa','ffe093','cf7968','f7cf72','ee827c','edac65','ffe57d','fa8152','bd7fbd','95a6cd','b284eb','a2d992','a3cdfb'];
+const roman = n => 'X'.repeat(Math.floor(n/10))+['','I','II','III','IV','V','VI','VII','VIII','IX'][n%10];
+const round = Math.round;
+const point = (x,y) => [round(x),round(y)];
+function randomSource() {
+  let seed=92873;
+  return () => (seed=seed*16807%2147483647)/2147483647;
 }
 
-function roman(n) {
-  return ['','X','XX'][Math.floor(n / 10)] +
-    ['','I','II','III','IV','V','VI','VII','VIII','IX'][n % 10];
+// A shared geometry drives both the wood and the label positions.
+function layout() {
+  const rand=randomSource();
+  return pathways.map((path,i)=>path.map((_,j)=>{
+    const side=i<11?-1:1, k=Math.abs(i-10.5), f=k/10.5, t=j/9;
+    const x=k*(195+78*t)+Math.sin(5*t+i*1.8)*13+Math.sin(t*9+side)*34+26*Math.sin(t*5+side*5)+rand()*5;
+    const y=1610+640*f*f-(1450-35*f*f)*t+52*Math.sin(i*2.4)+rand()*10;
+    return point(CX+side*x,y);
+  }));
 }
+const positions=layout();
 
-function visibleCount() {
-  return Math.max(2, Math.min(6, Math.floor(($('#tree').clientWidth - 36) / 183)));
-}
-
-function render() {
-  const tree = $('#tree');
-  const count = visibleCount();
-  start = Math.max(0, Math.min(start, pathways.length - count));
-  $('#prev').disabled = start === 0;
-  $('#next').disabled = start + count === pathways.length;
-  $('#range').textContent = (start+1)+'–'+(start+count)+' of '+pathways.length;
-  $('#current').textContent = 'Ch. '+chapter;
-  $('#fill').style.width = (chapter - 1) / 1434 * 100 + '%';
-  const total = pathways.flat().filter(([at]) => at <= chapter).length;
-  $('output').replaceChildren(element('b', total + ' / 220'), ' known');
-  $('output').setAttribute('aria-label', 'Chapter '+chapter+', '+total+' known sequences');
-  tree.style.setProperty('--n', count);
-  const scale = element('div', '', 'scale');
-  scale.append(element('small','Seq.'));
-  for (let n=9; n>=0; n--) scale.append(element('div', n));
-  tree.replaceChildren(scale);
-  pathways.slice(start,start+count).forEach((path,i) => {
-    const branch = element('section','');
-    branch.append(element('h3',roman(start+i+1)));
-    path.forEach(([at,name],j) => {
-      const known = chapter >= at;
-      const node = element(known ? 'a' : 'div', known ? name : '???', known ? 'node known' : 'node');
-      if (known) {
-        node.href = 'https://beyonder.pages.dev/read/lotm/webnovel/'+at+'/';
-        node.target = '_blank';
-        node.rel = 'noopener noreferrer';
-        node.append(element('small', 'Ch. '+at+' ↗'));
-      }
-      node.setAttribute('aria-label','Sequence '+(9-j)+', '+(known ? name+', chapter '+at : 'unknown'));
-      branch.append(node);
+function illustration() {
+  const rand=randomSource(), pick=n=>(rand()-.5)*n;
+  let s='<defs>';
+  for(const color of [...colors,'ffbe57','ffe29e']) {
+    s+='<radialGradient id="g'+color+'"><stop stop-color="#'+color+'"/><stop offset=".32" stop-color="#'+color+'" stop-opacity=".38"/><stop offset="1" stop-color="#'+color+'" stop-opacity="0"/></radialGradient>';
+  }
+  s+='</defs>';
+  const path=(d,c,w,a=1)=>{s+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+a+'" fill="none" stroke-linecap="round"/>'};
+  function glow(x,y,r,a=.6) {
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#gffbe57)" opacity="'+a+'"/>';
+  }
+  glow(CX,2390,1350,.24);
+  // Concentric engraved rings and compass marks behind the crown.
+  for(const r of [1000,1470,1500,1540,2060,2090,2650]) {
+    s+='<circle cx="3050" cy="1650" r="'+r+'" stroke="#dcac62" stroke-width="2" opacity=".2" fill="none"/>';
+  }
+  for(let i=0;i<180;i++) {
+    const a=i*Math.PI/90;
+    const tick=r=>point(CX+r*Math.cos(a),1650+r*Math.sin(a));
+    path('M'+tick(1500)+'L'+tick(i%5?1514:1540),'#d7a960',3,.38);
+  }
+  for(let i=0;i<1350;i++){
+    const x=round(rand()*W), y=round(rand()*H);
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(1+round(rand()*3))+'" fill="#ffda8e" opacity="'+(.16+rand()*.7).toFixed(2)+'"/>';
+    if(i%19===0) {
+      glow(x,y,42);
+      s+='<path fill="#fff0b4" d="M'+x+' '+y+'m0 -19l3 16 10 3-10 3-3 16-3-16-10-3 10-3Z"/>';
+    }
+  }
+  // Draw each limb as a tapered ribbon with a darker heart and gold grain.
+  function wood(points,width,end) {
+    const edge=(offset)=>points.map(([x,y],i)=>{
+      const [x0,y0]=points[Math.max(i-1,0)], [x1,y1]=points[Math.min(i+1,points.length-1)];
+      const r=offset*(width+(end-width)*i/(points.length-1))/Math.hypot(x1-x0,y1-y0);
+      return point(x+(y1-y0)*r,y-(x1-x0)*r);
     });
-    tree.append(branch);
-  });
+    const curve=pts=> {
+      let d='M'+pts[0];
+      for(let i=1;i<pts.length-1;i++) {
+        const [x,y]=pts[i], [u,v]=pts[i+1];
+        d+='Q'+pts[i]+' '+point((x+u)/2,(y+v)/2);
+      }
+      return d+'L'+pts.at(-1);
+    };
+    const ribbon=(r,c)=>{s+='<path fill="'+c+'" d="'+curve(edge(r))+curve(edge(-r).reverse()).replace('M','L')+'Z"/>'};
+    ribbon(.55,'#e8a74c');ribbon(.45,'#87501e');ribbon(.32,'#402214');
+    path(curve(edge(.44)),'#ffdc86',width>35?5:2);
+    path(curve(edge(-.23)),'#ffb83d',width>35?3:1.5);
+    if(width>35) path(curve(edge(.1)),'#d78c32',4,.9);
+  }
+  function twig(x,y,dx,dy,depth) {
+    const mid=point(x+dx*.4+pick(35),y+dy*.56+pick(25)), tip=point(x+dx,y+dy);
+    path('M'+point(x,y)+'Q'+mid+' '+tip,depth?'#ebad56':'#ffcf70',depth?4:2,.78);
+    if(depth) {
+      twig(...mid,-dx*.38,dy*.55,0);
+      twig(...tip,dx*.3+pick(55),dy*.45,0);
+      if(rand()<.45)glow(...tip,19);
+    }
+  }
+  for(const side of [-1,1]) for(let k=0;k<17;k++){
+    const span=210+100*k;
+    const root=[point(CX+pick(120),2600+pick(160)),point(CX+side*100,2870),point(CX+side*span*.22,3010+pick(140)),point(CX+side*span*.52,3120+pick(140)),point(CX+side*span*.72,3130+pick(160)),point(CX+side*span,3190+pick(260))];
+    wood(root,72+rand()*72,1);
+    twig(...root[4],side*(130+rand()*220),pick(200),1);
+  }
+  for(let k=10;k>=0;k--) for(const side of [-1,1]) {
+    const i=side<0?10-k:11+k, line=positions[i], [x,y]=line[0], dx=x-CX;
+    const base=[point(CX+side*(k*12-57),2930+pick(60)),point(CX+pick(190),2810),point(CX+side*(k*14-50)+pick(70),2590+pick(120)),point(CX+dx*.22,2420+pick(100)),point(CX+dx*.47,2330+(y-2100)*.46+pick(150)),point(CX+dx*.81,y+230+pick(80)),point(x-side*60,y+155),[x,y]];
+    wood(base,120+rand()*40,19);
+    for(let m=3;m<7;m++){
+      const [u,v]=base[m];
+      for(let z=0;z<3;z++)twig(u,v,side*(rand()*250+60),-rand()*245-45,1);
+    }
+    const stem=[];
+    line.forEach(([u,v],j)=>{
+      if(j) {
+        const [a,b]=line[j-1];
+        const joint=point((u+a)/2+pick(64),(v+b)/2);
+        stem.push(joint);
+        twig(...joint,(rand()<.5?-1:1)*(65+rand()*65),-50-rand()*100,1);
+      }
+      stem.push([u,v]);
+    });
+    wood(stem,23,5);
+    twig(...line[9],side*65,-70,1);
+    glow(x,y,120,.35);
+  }
+  for(let i=0;i<25;i++){
+    const a=pick(240), b=a*4+pick(300);
+    wood([[CX+a,2770+pick(120)],[CX+a,2920],[CX+b*.35,3010+pick(95)],[CX+b*.74,3140+pick(110)],[CX+b,3250+pick(180)]],15+rand()*22,1);
+  }
+  // Central gilded eye and trailing filaments.
+  glow(CX,2620,390,.8);
+  s+='<g transform="translate(3050 2620)" stroke="#ffe297" fill="#28180e" stroke-width="6"><path d="M0-275Q31-90 162 0Q20 95 0 275Q-32 94-162 0Q-29-96 0-275Z"/><circle r="117" fill="none" stroke-dasharray="4 10"/><path d="M-136 0Q0-130 136 0Q0 130-136 0Z"/><circle r="57" fill="#a96721"/><circle r="42"/><path d="M0-32L9 0 0 32-9 0Z" fill="#fff5bc"/></g>';
+  return s;
 }
-
-$('form').onsubmit = event => {
-  event.preventDefault();
-  const value = input.value.trim();
-  if (!/^\d+$/.test(value) || +value < 1 || +value > 1435) {
-    $('#error').textContent = 'Enter a whole chapter number from 1 to 1435. Still showing chapter '+chapter+'.';
+function lines(name) {
+  if(name.length<=14)return [name];
+  const words=name.split(' ');
+  let best=[name];
+  for(let i=1;i<words.length;i++) {
+    const pair=[words.slice(0,i).join(' '),words.slice(i).join(' ')];
+    if(Math.max(...pair.map(s=>s.length))<Math.max(...best.map(s=>s.length)))best=pair;
+  }
+  return best;
+}
+function labels(chapter) {
+  let result='';
+  pathways.forEach((row,i)=>row.forEach(([at,name],j)=>{
+    const [x,y]=positions[i][j], known=at<=chapter;
+    const color=colors[i], r=j===0||j===9?40:32;
+    const title=known?name:'???';
+    const desc='Pathway '+roman(i+1)+', Sequence '+(9-j)+', '+title+(known?', chapter '+at:'');
+    result+='<g class="node" data-i="'+i+'" data-j="'+j+'" transform="translate('+x+' '+y+')" text-anchor="middle" aria-label="'+desc+'"><title>'+desc+'</title>';
+    result+='<circle r="'+(r*2.5)+'" fill="url(#g'+color+')" opacity="'+(known?1:.38)+'" pointer-events="none"/>';
+    result+='<circle class="rim" r="'+r+'" fill="#1c110c" stroke="#ffdc89" stroke-width="3"/><circle r="'+(r-5)+'" fill="#'+color+'" fill-opacity="'+(known ? .58 : .16)+'" stroke="#'+color+'" stroke-width="2"/>';
+    if(!known) result+='<text class="sigil" y="8" font-size="26" font-family="Georgia,serif" fill="#ffefcf">???</text>';
+    else result+='<g class="sigil" fill="none" stroke="#'+color+'" stroke-width="3" transform="rotate('+(i*37)+')"><path d="M0-22L14 0 0 22-14 0ZM-20 0H20"/><circle r="11"/><circle r="5" fill="#fff4bd"/></g>';
+    result+='<text class="rank" fill="white" y="8" font-family="Georgia,serif" font-size="25" font-weight="bold">'+(9-j)+'</text>';
+    result+='<g class="caption" transform="translate(0 '+(r+4)+')">';
+    const parts=lines(title);
+    if(known) result+='<a href="https://beyonder.pages.dev/read/lotm/webnovel/'+at+'/" target="_blank" rel="noopener noreferrer" aria-label="'+desc+'">';
+    const w=known?164:76;
+    result+='<rect x="'+(-w/2)+'" width="'+w+'" height="'+(known?parts.length*21+24:30)+'" rx="8" fill="#100e0d" stroke="#'+(known?color:'846744')+'"/>';
+    parts.forEach((part,k)=>{
+      result+='<text y="'+(21+k*21)+'" font-size="18" font-family="Georgia,serif" fill="'+(known?'#fff9e8':'#ead5b6')+'">'+part+'</text>';
+    });
+    if(known)result+='<text y="'+(parts.length*21+16)+'" fill="#f1d397" font-size="13" font-family="sans-serif">Ch. '+at+' ↗︎</text></a>';
+    result+='</g></g>';
+  }));
+  return result;
+}
+const $ = selector=>document.querySelector(selector);
+const map=$('#map'), input=$('#chapter'), branch=$('#branch');
+let chapter=1, scale=0, cx=CX, cy=H/2;
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const minimum=()=>Math.min(map.clientWidth/W,map.clientHeight/H);
+const maximum=3;
+let frame=0;
+function paint() {
+  frame=0;
+  const w=map.clientWidth/scale,h=map.clientHeight/scale;
+  map.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));
+  map.classList.toggle('detail',scale>=.47);
+  $('#zoom').textContent=round(scale*100)+'%';
+  $('#minus').disabled=scale<=minimum()+.00001;
+  $('#plus').disabled=scale>=maximum;
+}
+function move(x,y,z) {
+  scale=clamp(z,minimum(),maximum);
+  const dx=Math.max(0,(W-map.clientWidth/scale)/2);
+  const dy=Math.max(0,(H-map.clientHeight/scale)/2);
+  cx=clamp(x,CX-dx,CX+dx);
+  cy=clamp(y,H/2-dy,H/2+dy);
+  if(!frame)frame=requestAnimationFrame(paint);
+}
+function fit() {
+  branch.value='';
+  move(CX,H/2,minimum());
+}
+function focusOrb(i,j) {
+  const [x,y]=positions[i][j];
+  branch.value="";
+  move(x,y+30,Math.min(Math.max(1.12,scale),map.clientWidth/184,map.clientHeight/170));
+}
+function zoom(factor,x=0,y=0) {
+  const z=clamp(scale*factor,minimum(),maximum);
+  move(cx+x*(1/scale-1/z),cy+y*(1/scale-1/z),z);
+}
+function renderChapter() {
+  $('#current').textContent='Ch. '+chapter;
+  $('#fill').style.width=(chapter-1)/1434*100+'%';
+  const count=pathways.flat().filter(([at])=>at<=chapter).length;
+  $('output').textContent=count+' / 220 known';
+  $('#nodes').innerHTML=labels(chapter);
+  const selected=branch.value;
+  branch.innerHTML='<option value="">Pathways</option>'+pathways.map((row,i)=>{
+    const first=row.find(([at])=>at<=chapter);
+    return '<option value="'+i+'">'+roman(i+1)+' · '+(first?first[1]:'???')+'</option>';
+  }).join('');
+  branch.value=selected;
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const v=input.value.trim();
+  if(!/^\d+$/.test(v)|| +v<1|| +v>1435){
+    $('#error').textContent='Enter a whole number from 1 to 1435. Still showing chapter '+chapter+'.';
     input.focus();
     return;
   }
-  chapter = Number(value);
-  input.value = chapter;
-  $('#error').textContent = '';
-  render();
+  $('#error').textContent='';
+  chapter=Number(v);
+  input.value=chapter;
   input.blur();
+  renderChapter();
 };
-input.onfocus = () => input.select();
-$('#prev').onclick = () => { start = Math.floor((start-1) / visibleCount()) * visibleCount(); render(); };
-$('#next').onclick = () => { start += visibleCount(); render(); };
-
-function drawSky() {
-  const canvas = $('canvas');
-  const ctx = canvas.getContext('2d');
-  canvas.width = innerWidth * 2;
-  canvas.height = 740;
-  ctx.scale(2,2);
-  let seed = 791;
-  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for(let i=0; i<innerWidth/3; i++) {
-    const x = rand()*innerWidth, y = rand()*370;
-    ctx.globalAlpha = (1-y/370)*rand()*.85;
-    ctx.fillStyle = '#ffe2ad';
-    ctx.fillRect(x,y,1.5,1.5);
-    if (i%12===0) {
-      ctx.fillRect(x-3,y+.25,7,1);
-      ctx.fillRect(x+.25,y-5,1,11);
-    }
-  }
+input.onfocus=()=>input.select();
+branch.onchange=()=>{
+  if(branch.value==='')return fit();
+  const i=Number(branch.value);
+  focusOrb(i,Math.max(0,pathways[i].findIndex(([at])=>at<=chapter)));
+  branch.value='';
+};
+$('#fit').onclick=fit;
+$('#plus').onclick=()=>zoom(scale<.5?1.85:1.35);
+$('#minus').onclick=()=>zoom(scale<.75?1/1.85:1/1.35);
+map.onkeydown=e=>{
+  const delta=95/scale;
+  const actions={
+    ArrowUp:()=>move(cx,cy-delta,scale), ArrowDown:()=>move(cx,cy+delta,scale),
+    ArrowLeft:()=>move(cx-delta,cy,scale), ArrowRight:()=>move(cx+delta,cy,scale),
+    '+':()=>zoom(1.5),'=':()=>zoom(1.5),'-':()=>zoom(1/1.5), Home:fit
+  };
+  if(Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]();}
+};
+function local(e) {
+  const box=map.getBoundingClientRect();
+  return [e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2];
 }
-window.onresize = () => { drawSky(); render(); };
-drawSky();
-render();
-</script>
-</body>
-</html>
+map.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const unit=e.deltaMode===1?18:e.deltaMode===2?map.clientHeight:1;
+  const dx=e.deltaX*unit,dy=e.deltaY*unit;
+  if(e.ctrlKey||e.metaKey)zoom(Math.exp(-dy*.009),...local(e));
+  else if(scale<=minimum()+.00001 && dy>0)zoom(1.7,...local(e));
+  else move(cx+(e.shiftKey?dy:dx)/scale,cy+(e.shiftKey?0:dy)/scale,scale);
+},{passive:false});
+
+// Keep the point between the fingers anchored throughout a pinch.
+const pointers=new Map();
+let origin,dragged=false;
+function gesture() {
+  const [[x,y],b]=pointers.values();
+  return b?[(x+b[0])/2,(y+b[1])/2,Math.hypot(x-b[0],y-b[1])]:[x,y,0];
+}
+map.onpointerdown=e=>{
+  if(e.button!==0)return;
+  if(!pointers.size){origin=local(e);dragged=false;}
+  else dragged=true;
+  pointers.set(e.pointerId,local(e));
+  e.target.setPointerCapture(e.pointerId);
+};
+map.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return;
+  const [u,v,d]=gesture();
+  pointers.set(e.pointerId,local(e));
+  const [x,y,g]=gesture();
+  if(Math.hypot(x-origin[0],y-origin[1])>4)dragged=true;
+  if(!dragged)return;
+  const z=d>0?clamp(scale*g/d,minimum(),maximum):scale;
+  move(cx+u/scale-x/z,cy+v/scale-y/z,z);
+};
+map.onpointerup=map.onpointercancel=map.onlostpointercapture=e=>pointers.delete(e.pointerId);
+map.onclick=e=>{
+  if(e.detail && dragged){e.preventDefault();return;}
+  const node=e.target.closest('.node');
+  if(e.target.closest('a'))return;
+  if(node)focusOrb(+node.dataset.i,+node.dataset.j);
+  else if(scale<.47){
+    const [x,y]=local(e);
+    move(cx+x/scale,cy+y/scale,1.12);
+  }
+};
+map.ondblclick=e=>{
+  if(!e.target.closest('.node'))zoom(1.5,...local(e));
+};
+map.onfocusin=e=>{
+  const n=e.target.closest('.node');
+  if(n && e.target.matches(':focus-visible'))focusOrb(+n.dataset.i,+n.dataset.j);
+};
+$('#art').innerHTML=illustration();
+renderChapter();
+fit();
+let lastMinimum=minimum();
+new ResizeObserver(()=>{
+  if(scale<=lastMinimum+.00001)fit();
+  else move(cx,cy,scale);
+  lastMinimum=minimum();
+}).observe(map);
+</script></body></html>
