@@ -13,8 +13,9 @@ const $=key=>elements[key]??={
   getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight}}
 };
 let draw,resize;
-const {pathways,positions,lines}=runInNewContext(code+';({pathways,positions,lines})',{
-  document:{querySelector:$},
+const {pathways,positions,lines,abilities,inspect,closePanel}=runInNewContext(code+';({pathways,positions,lines,abilities,inspect,closePanel})',{
+  window:{matchMedia:()=>({matches:false})},
+  document:{querySelector:$,addEventListener(k,f){$('document')['on'+k]=f}},
   requestAnimationFrame(fn){draw=fn;return 1},
   ResizeObserver:class {constructor(fn){resize=fn}observe(){}}
 });
@@ -65,13 +66,61 @@ for(let n=1;n<=1435;n++) {
       const [at,name]=flat[i];
       if(at<=n){
         assert(html.includes(', '+name+', chapter '+at));
-        assert(html.includes('href="https://beyonder.pages.dev/read/lotm/webnovel/'+at+'/"'));
+        assert(html.includes('role="button"') && !html.includes('https://'));
       }else{
         assert(html.includes('???')&&!html.includes('href='));
       }
     });
   }
 }
+const panel=$('#panel'),title=$('#identity'),list=$('#abilities');
+const allNames=new Set(flat.map(slot=>slot[1]).filter(Boolean));
+for(const [name,entries] of Object.entries(abilities)){
+  assert(allNames.has(name),name);
+  let previous=0;
+  for(const [when,description] of entries){
+    assert(Number.isInteger(when)&&when>=1&&when<=1435&&when>=previous);
+    assert(description && !/[<>]/.test(description));
+    previous=when;
+  }
+}
+const href=n=>'href="https://beyonder.pages.dev/read/lotm/webnovel/'+n+'/"';
+for(const [idx,[at,name]] of flat.entries()){
+  const entries=abilities[name]||[];
+  const dataset={i:Math.floor(idx/10),j:idx%10};
+  inspect({dataset},false);
+  const cutoffs=new Set([1435,...[at,...entries.map(e=>e[0])].filter(Boolean).flatMap(n=>[n,n-1]),1]);
+  for(const n of cutoffs){
+    apply(n);
+    const known=at<=n, visible=known?entries.filter(e=>e[0]<=n):[];
+    assert(!panel.hidden);
+    assert(title.innerHTML.includes('>'+(known?name:'???')+'<'));
+    assert.equal(title.innerHTML.includes('href='),known);
+    if(known)assert(title.innerHTML.includes(href(at)));
+    const bullets=list.innerHTML.match(/<li>.*?<\/li>/g);
+    assert.equal(bullets.length,visible.length+Number(!visible.length||visible.length<entries.length));
+    visible.forEach(([when,desc],k)=>{
+      assert(bullets[k].includes(href(when))&&bullets[k].includes(desc));
+    });
+    if(!visible.length||visible.length<entries.length)assert.equal(bullets.at(-1),'<li>???</li>');
+  }
+}
+$('document').onkeydown({key:'Escape'});
+assert(panel.hidden&&!title.innerHTML&&!list.innerHTML);
+// Verify both entry points, switching sequences and dismissal.
+const target=(i,j)=>({closest:selector=>selector==='.node'?{dataset:{i,j}}:null});
+apply(251);
+map.onclick({detail:1,target:target(4,2)});
+assert(title.innerHTML.includes('Magician')&&list.innerHTML.includes('???'));
+assert.equal((list.innerHTML.match(/<a /g)||[]).length,3);
+apply(296);
+assert(!list.innerHTML.includes('???'));
+assert.equal((list.innerHTML.match(/<a /g)||[]).length,9);
+map.onkeydown({key:'Enter',target:target(4,0),preventDefault(){}});
+assert(title.innerHTML.includes('Seer')&&!list.innerHTML.includes('bullet'));
+$('#dismiss').onclick();
+assert(panel.hidden);
+$('#fit').onclick();
 apply(1);
 assert(!$('#nodes').innerHTML.includes('Spectator'));
 for(const n of ['','-1',0,'1.5','3e2',1436]) {
@@ -120,4 +169,4 @@ for(const [width,height] of [[390,620],[320,435],[844,270],[1440,800]]) {
   $('#fit').onclick();
   assert.deepEqual(view(),initial);
 }
-console.log('Passed 1,435 chapter cutoffs, 220 node bounds, 22 emblems, touch drags, navigation, scroll, pinch and fit.');
+console.log('Passed ability reveal boundaries and rewinds, 1,435 chapter cutoffs, 220 node bounds, 22 emblems, touch drags, navigation, scroll, pinch and fit.');
